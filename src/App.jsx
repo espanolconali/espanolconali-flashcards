@@ -1102,6 +1102,7 @@ export default function App() {
   const [showComplete, setShowComplete] = useState(false);
   const [history, setHistory] = useState([]);
   const [directDeck, setDirectDeck] = useState(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const startDeck = useCallback((deckKey) => {
     const deck = DECKS[deckKey];
@@ -1225,8 +1226,16 @@ export default function App() {
         next++;
       }
     }
-    setCurrentIndex(next);
-    setIsFlipped(false);
+    if (isFlipped) {
+      setIsTransitioning(true);
+      setIsFlipped(false);
+      setTimeout(() => {
+        setCurrentIndex(next);
+        setIsTransitioning(false);
+      }, 250);
+    } else {
+      setCurrentIndex(next);
+    }
   };
 
   // Deck selection screen
@@ -1548,12 +1557,17 @@ export default function App() {
         </div>
 
         {/* Card */}
-        <FlashCard
-          front={card[0]}
-          back={card[1]}
-          isFlipped={isFlipped}
-          onFlip={handleFlip}
-        />
+        <div style={{
+          opacity: isTransitioning ? 0 : 1,
+          transition: "opacity 0.15s ease",
+        }}>
+          <FlashCard
+            front={card[0]}
+            back={card[1]}
+            isFlipped={isFlipped}
+            onFlip={handleFlip}
+          />
+        </div>
 
         {/* Actions */}
         <div style={{
