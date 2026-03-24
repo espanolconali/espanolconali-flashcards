@@ -1101,6 +1101,7 @@ export default function App() {
   const [shuffledCards, setShuffledCards] = useState([]);
   const [showComplete, setShowComplete] = useState(false);
   const [history, setHistory] = useState([]);
+  const [directDeck, setDirectDeck] = useState(null);
 
   const startDeck = useCallback((deckKey) => {
     const deck = DECKS[deckKey];
@@ -1113,6 +1114,16 @@ export default function App() {
     setShowComplete(false);
     setHistory([]);
   }, []);
+
+  // Read URL parameter on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const deckParam = params.get("deck");
+    if (deckParam && DECKS[deckParam]) {
+      setDirectDeck(deckParam);
+      startDeck(deckParam);
+    }
+  }, [startDeck]);
 
   const reviewMissed = () => {
     const missedCards = [];
